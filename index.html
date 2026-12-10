@@ -242,8 +242,14 @@ function azStart(si){
 }
 azA.ontimeupdate=()=>{if(azA.duration)$('azbar').value=azA.currentTime/azA.duration*1000;azUi();store.set('az'+azSi,Math.floor(azA.currentTime))};
 azA.onplay=azA.onpause=azA.onloadedmetadata=azUi;
+function azCands(si){
+  const o=AZF[si+1],n=String(si+1).padStart(3,'0'),c=[n+'.mp3'];
+  if(o)c.push(o,o.replace('_','.'),o.replace(/_/g,'.'),o.replace('_',' '),o.replace(/_/g,' '));
+  return [...new Set(c)];
+}
 azA.onerror=()=>{
-  if(azTry===0&&AZF[azSi+1]){azTry=1;azA.src=AUDIO_BASE+AZF[azSi+1];azA.play().catch(()=>{});return}
+  const c=azCands(azSi);
+  if(azTry<c.length-1){azTry++;azA.src=AUDIO_BASE+encodeURIComponent(c[azTry]);azA.play().catch(()=>{});return}
   $('aznow').textContent='Audio fayl tapılmadı. Repoda "audio" qovluğunu və fayl adlarını yoxlayın.';
 };
 function killAudio(){
